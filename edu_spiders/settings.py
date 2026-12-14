@@ -7,6 +7,8 @@
 #     http://scrapy.readthedocs.org/en/latest/topics/downloader-middleware.html
 #     http://scrapy.readthedocs.org/en/latest/topics/spider-middleware.html
 
+import os
+
 BOT_NAME = "edu_spiders"
 
 SPIDER_MODULES = ["edu_spiders.spiders"]
@@ -67,6 +69,8 @@ DEFAULT_REQUEST_HEADERS = {
 # ITEM_PIPELINES = {
 #     'edu_spiders.pipelines.ElasticsearchPipeline': 300,
 # }
+ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200")
+ELASTICSEARCH_INDEX = os.environ.get("ELASTICSEARCH_INDEX", "edu")
 
 # Set settings whose default value is deprecated to a future-proof value.
 FEED_EXPORT_ENCODING = "utf-8"
