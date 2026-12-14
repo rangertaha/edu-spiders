@@ -7,42 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Breaking
+
+- The `courses` package is now `edu_spiders`. Update `ITEM_PIPELINES` entries
+  and imports (`edu_spiders.pipelines.ElasticsearchPipeline`).
+- The spiders obey `robots.txt` and send an `edu-spiders` user agent instead
+  of posing as a browser. Use `-s ROBOTSTXT_OBEY=False` or `-s USER_AGENT=...`
+  for the old behavior.
+- `emerson.edu` items have a plain-text `description` and string `id` and
+  `category` (they were raw HTML and one-element lists).
+- Python 3.12 or later is required.
+
 ### Added
 
-- Offline pytest test suite (`tests/`) covering spider parsing against HTML
-  fixtures, the Elasticsearch pipeline with a mocked client, settings sanity,
-  and a `scrapy list` smoke test, with coverage reporting via pytest-cov.
-- GitHub Actions CI workflow running Ruff, mypy, and the test suite on
-  Python 3.12, 3.13, and 3.14.
-- mypy and pytest/coverage configuration in `pyproject.toml`, plus a `dev`
-  dependency group (pytest, pytest-cov, mypy).
-- This changelog.
-- Project metadata in `pyproject.toml`: SPDX license expression, authors,
-  keywords, classifiers, and project URLs.
+- Published to PyPI as `edu-spiders`, with an `edu-spiders` command that runs
+  Scrapy with the project settings from any directory.
+- Docker image `rangertaha/edu-spiders` for linux/amd64 and linux/arm64.
+- `ELASTICSEARCH_URL` and `ELASTICSEARCH_INDEX` settings, also read from the
+  environment.
+- Offline test suite against saved HTML pages, with an 80% coverage floor.
+- Sphinx docs on GitHub Pages, CI on Python 3.12-3.14, CodeQL, Dependabot and
+  pip-audit.
 
 ### Fixed
 
-- `bhcc.mass.edu` and `extension.harvard.edu` spiders no longer raise a
-  `TypeError` when the credits element is missing from a course page: the
-  credits selector is extracted once and the field is set to `None` when
-  absent, leaving output on well-formed pages unchanged.
-- `umb.edu` spider no longer raises an `AttributeError` when the breadcrumb
-  paragraph is missing from a course page; such incomplete items are skipped,
-  consistent with its existing incomplete-course handling.
+- `bhcc.mass.edu` and `extension.harvard.edu` kept only the first character
+  of the credits, so "12 Credits" came out as "1".
+- `suffolk.edu` never read the first field of a course, and crashed on credit
+  ranges like "1-4". Its `credits` is now a string, like the other spiders.
+- `bhcc.mass.edu` and `extension.harvard.edu` raised `TypeError` when a course
+  had no credits; `umb.edu` raised `AttributeError` when the breadcrumb was
+  missing.
+- The Elasticsearch pipeline used the `spider` argument that Scrapy 2.20
+  deprecates, and never closed its client.
 
 ### Changed
 
-- Raised the minimum supported Python version from 3.10 to 3.12
-  (`requires-python = ">=3.12"`, Ruff target `py312`).
-- Raised the Scrapy floor to `>=2.17,<3` and the elasticsearch client floor
-  to `>=9.4,<10`.
-- Rewrote the README: uv/virtualenv-based install instructions, documentation
-  for all six spiders, Elasticsearch pipeline configuration, and badges.
+- Scrapy 2.20 and elasticsearch 9.6 are the minimum versions.
+- Built with hatchling; `uv.lock` replaces `requirements.txt`.
 
 ### Removed
 
-- The obsolete `AJAXCRAWL_ENABLED` setting (the AjaxCrawl middleware was
-  deprecated and removed from Scrapy).
+- The obsolete `AJAXCRAWL_ENABLED` setting.
 
 ## [0.1.0] - 2026-06-06
 
@@ -84,5 +92,6 @@ development (2016-08-19 through 2016-10-21), which is folded in below.
 - Cleaned up `settings.py` and made the Elasticsearch pipeline opt-in
   (commented out in `ITEM_PIPELINES`) (2026-06-06).
 
-[Unreleased]: https://github.com/rangertaha/edu-spiders/compare/e02ffc3...HEAD
-[0.1.0]: https://github.com/rangertaha/edu-spiders/commits/e02ffc3
+[Unreleased]: https://github.com/rangertaha/edu-spiders/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/rangertaha/edu-spiders/compare/c6949c8...v0.2.0
+[0.1.0]: https://github.com/rangertaha/edu-spiders/commits/c6949c8
