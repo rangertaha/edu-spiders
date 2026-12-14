@@ -139,11 +139,24 @@ def test_emerson_parse(response_from):
     assert first["site"] == "www.emerson.edu"
     assert first["title"] == "Introduction to Communication"
     assert first["credits"] == "4 credits"
-    assert first["id"] == ["CC101"]
-    assert first["category"] == ["CC"]
-    assert "Foundations of human communication" in first["description"]
-    assert second["id"] == ["JR205"]
+    assert first["id"] == "CC101"
+    assert first["category"] == "CC"
+    assert first["description"] == "Foundations of human communication in modern media."
+    assert second["id"] == "JR205"
     assert second["title"] == "News Writing"
+
+
+def test_emerson_description_is_text_not_html():
+    body = b"""<ul id="courseList"><li data-id="VM120" data-deptcode="VM"><div>
+      <div><strong>Film Production</strong> <em>4 credits</em></div>
+      <div><p>Hands-on <b>16mm</b> work.</p>
+        <p>Lab fee required.</p></div>
+    </div></li></ul>"""
+    response = HtmlResponse(url="http://www.emerson.edu/academics/courses/descriptions", body=body)
+
+    (item,) = emerson.EduSpider().parse(response)
+
+    assert item["description"] == "Hands-on 16mm work. Lab fee required."
 
 
 def test_harvard_extension_parse_item(response_from):
