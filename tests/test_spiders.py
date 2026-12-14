@@ -122,9 +122,26 @@ def test_suffolk_parse_item(response_from):
     assert item["site"] == "www.suffolk.edu"
     assert item["title"] == "ACC-201 Intermediate Accounting"
     assert item["id"] == "ACC-201"
-    assert item["credits"] == 4.0
+    assert item["credits"] == "4.0"
     assert item["description"] == "A deeper study of accounting theory and practice."
     assert item["category"] == "Lecture"
+
+
+def test_suffolk_reads_first_field_and_credit_ranges(response_from):
+    spider = suffolk.EduSpider()
+    response = response_from("suffolk_description_first.html", "http://www.suffolk.edu/college/departments/23456.php")
+
+    (item,) = spider.parse_item(response)
+
+    assert item["id"] == "ENT-101"
+    assert item["description"] == "Starting and running a new venture."
+    assert item["credits"] == "1-4"
+
+
+def test_suffolk_parse_credits():
+    assert suffolk.EduSpider.parse_credits("3") == "3"
+    assert suffolk.EduSpider.parse_credits(" 1-4 ") == "1-4"
+    assert suffolk.EduSpider.parse_credits(None) is None
 
 
 def test_emerson_parse(response_from):
