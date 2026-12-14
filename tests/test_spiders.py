@@ -1,6 +1,6 @@
 """Offline tests for each spider's parsing logic, fed saved HTML fixtures."""
 
-from courses.spiders import bhcc, bu, emerson, harvard_extension, suffolk, umb
+from edu_spiders.spiders import bhcc, bu, emerson, harvard_extension, suffolk, umb
 
 
 def test_bu_parse_item(response_from):

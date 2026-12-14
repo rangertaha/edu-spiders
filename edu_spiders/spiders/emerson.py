@@ -1,6 +1,6 @@
 from scrapy import Spider
 
-from courses.items import Course
+from edu_spiders.items import Course
 
 
 class EduSpider(Spider):

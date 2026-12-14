@@ -1,7 +1,7 @@
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from courses.items import Course
+from edu_spiders.items import Course
 
 
 class EduSpider(CrawlSpider):

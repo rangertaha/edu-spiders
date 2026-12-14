@@ -1,4 +1,4 @@
-# Scrapy settings for the courses project
+# Scrapy settings for the edu-spiders project
 #
 # For simplicity, this file contains only settings considered important or
 # commonly used. You can find more settings consulting the documentation:
@@ -7,13 +7,13 @@
 #     http://scrapy.readthedocs.org/en/latest/topics/downloader-middleware.html
 #     http://scrapy.readthedocs.org/en/latest/topics/spider-middleware.html
 
-BOT_NAME = "courses"
+BOT_NAME = "edu_spiders"
 
-SPIDER_MODULES = ["courses.spiders"]
-NEWSPIDER_MODULE = "courses.spiders"
+SPIDER_MODULES = ["edu_spiders.spiders"]
+NEWSPIDER_MODULE = "edu_spiders.spiders"
 
 # LOG_LEVEL = 'INFO'
-# LOG_FILE = 'courses.log'
+# LOG_FILE = 'edu_spiders.log'
 
 # Crawl responsibly by identifying yourself (and your website) on the user-agent
 # USER_AGENT = 'news (+http://www.yourdomain.com)'
@@ -65,7 +65,7 @@ DEFAULT_REQUEST_HEADERS = {
 # Configure item pipelines
 # See http://scrapy.readthedocs.org/en/latest/topics/item-pipeline.html
 # ITEM_PIPELINES = {
-#     'courses.pipelines.ElasticsearchPipeline': 300,
+#     'edu_spiders.pipelines.ElasticsearchPipeline': 300,
 # }
 
 # Set settings whose default value is deprecated to a future-proof value.

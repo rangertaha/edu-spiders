@@ -1,6 +1,6 @@
 [project]
 name = "edu-spiders"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Scrapy spiders for crawling course information from educational institutes"
 readme = "README.md"
 license = "MIT"
@@ -9,6 +9,11 @@ authors = [{ name = "Rangertaha", email = "rangertaha@gmail.com" }]
 keywords = ["scrapy", "crawler", "spider", "education", "courses", "elasticsearch"]
 requires-python = ">=3.12"
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -17,27 +22,46 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
 ]
 dependencies = [
-    "Scrapy>=2.17,<3",
-    "elasticsearch>=9.4,<10",
+    "Scrapy>=2.20,<3",
+    "elasticsearch>=9.6,<10",
 ]
+
+[project.optional-dependencies]
+docs = [
+    "sphinx>=9,<10",
+    "furo>=2025.12.19",
+    "myst-parser>=5.2",
+]
+
+[project.scripts]
+edu-spiders = "edu_spiders.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/rangertaha/edu-spiders"
+Documentation = "https://rangertaha.github.io/edu-spiders/"
 Repository = "https://github.com/rangertaha/edu-spiders"
 Issues = "https://github.com/rangertaha/edu-spiders/issues"
 Changelog = "https://github.com/rangertaha/edu-spiders/blob/master/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
-    "pytest>=8",
-    "pytest-cov>=6",
-    "mypy>=1.14",
-    "ruff>=0.9",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "mypy>=2.4",
+    "ruff>=0.17.7",
+    "pip-audit>=2.10",
 ]
 
-# This is a Scrapy application (scrapy.cfg layout), not an installable package.
-[tool.uv]
-package = false
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "edu_spiders/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["edu_spiders", "tests", "docs", "scrapy.cfg", "CHANGELOG.md", "README.md", "LICENSE"]
+exclude = ["docs/_build"]
 
 [tool.ruff]
 target-version = "py312"
@@ -52,16 +76,17 @@ ignore = ["E501"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+filterwarnings = ["error::DeprecationWarning", "error::scrapy.exceptions.ScrapyDeprecationWarning"]
 
 [tool.coverage.run]
-source = ["courses"]
+source = ["edu_spiders"]
 
 [tool.coverage.report]
 show_missing = true
 
 [tool.mypy]
 python_version = "3.12"
-files = ["courses", "tests"]
+files = ["edu_spiders", "tests"]
 warn_unused_configs = true
 check_untyped_defs = true
 

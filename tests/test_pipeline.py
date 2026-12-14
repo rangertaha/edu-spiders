@@ -6,18 +6,18 @@ from unittest.mock import patch
 
 import pytest
 
-from courses.items import Course
-from courses.pipelines import ElasticsearchPipeline
+from edu_spiders.items import Course
+from edu_spiders.pipelines import ElasticsearchPipeline
 
 
 @pytest.fixture
 def pipeline():
-    with patch("courses.pipelines.Elasticsearch"):
+    with patch("edu_spiders.pipelines.Elasticsearch"):
         yield ElasticsearchPipeline()
 
 
 def test_connects_to_local_elasticsearch():
-    with patch("courses.pipelines.Elasticsearch") as mock_es_cls:
+    with patch("edu_spiders.pipelines.Elasticsearch") as mock_es_cls:
         ElasticsearchPipeline()
 
     mock_es_cls.assert_called_once_with("http://localhost:9200")

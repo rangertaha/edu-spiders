@@ -2,13 +2,13 @@
 
 from scrapy.settings import Settings
 
-from courses import settings
+from edu_spiders import settings
 
 
 def test_project_identity():
-    assert settings.BOT_NAME == "courses"
-    assert settings.SPIDER_MODULES == ["courses.spiders"]
-    assert settings.NEWSPIDER_MODULE == "courses.spiders"
+    assert settings.BOT_NAME == "edu_spiders"
+    assert settings.SPIDER_MODULES == ["edu_spiders.spiders"]
+    assert settings.NEWSPIDER_MODULE == "edu_spiders.spiders"
 
 
 def test_crawl_politeness():
@@ -29,7 +29,7 @@ def test_ajaxcrawl_setting_removed():
 
 def test_settings_load_into_scrapy():
     loaded = Settings()
-    loaded.setmodule("courses.settings")
+    loaded.setmodule("edu_spiders.settings")
 
-    assert loaded.get("BOT_NAME") == "courses"
-    assert loaded.getlist("SPIDER_MODULES") == ["courses.spiders"]
+    assert loaded.get("BOT_NAME") == "edu_spiders"
+    assert loaded.getlist("SPIDER_MODULES") == ["edu_spiders.spiders"]
