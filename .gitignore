@@ -95,3 +95,13 @@ ENV/
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/
+
+# Local build and audit output
+requirements-audit.txt
+coverage.json
+httpcache/
+
+# Plans
+plans/
+PLAN.md
+*.plan.md
