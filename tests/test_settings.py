@@ -18,6 +18,12 @@ def test_crawl_politeness():
     assert settings.DOWNLOAD_TIMEOUT == 15
 
 
+def test_obeys_robots_with_honest_user_agent():
+    assert settings.ROBOTSTXT_OBEY is True
+    assert "edu-spiders" in settings.USER_AGENT
+    assert "Mozilla" not in settings.USER_AGENT
+
+
 def test_feed_export_encoding():
     assert settings.FEED_EXPORT_ENCODING == "utf-8"
 
