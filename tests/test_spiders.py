@@ -1,5 +1,7 @@
 """Offline tests for each spider's parsing logic, fed saved HTML fixtures."""
 
+from scrapy.http import HtmlResponse
+
 from edu_spiders.spiders import bhcc, bu, emerson, harvard_extension, suffolk, umb
 
 
@@ -96,6 +98,18 @@ def test_bhcc_missing_credits_yields_none(response_from):
     assert item["credits"] is None
 
 
+def test_bhcc_keeps_all_credit_digits():
+    body = b"""<div id="mainContentArea"><h1>Nursing</h1><div>
+      <div class="classHeader"><div class="courseNum">NUR-150</div>
+      <div class="courseTitle">Nursing Practice</div><div class="courseCredits">12 Credits</div></div>
+    </div></div>"""
+    response = HtmlResponse(url="http://www.bhcc.mass.edu/catalog/courses/index.php?dept=NUR", body=body)
+
+    (item,) = bhcc.EduSpider().parse_item(response)
+
+    assert item["credits"] == "12"
+
+
 def test_suffolk_parse_item(response_from):
     spider = suffolk.EduSpider()
     response = response_from("suffolk.html", "http://www.suffolk.edu/college/departments/12345.php")
@@ -146,6 +160,15 @@ def test_harvard_extension_parse_item(response_from):
     assert item["id"] == "CSCI E-101"
     assert item["credits"] == "4"
     assert item["description"] == "Fundamentals of data science with hands-on projects."
+
+
+def test_harvard_extension_keeps_all_credit_digits(response_from):
+    response = response_from("harvard.html", "http://www.extension.harvard.edu/academics/courses/data-science/10101")
+    response = response.replace(body=response.text.replace("4 credits", "10 credits"))
+
+    (item,) = harvard_extension.EduSpider().parse_item(response)
+
+    assert item["credits"] == "10"
 
 
 def test_harvard_extension_missing_credits_yields_none(response_from):

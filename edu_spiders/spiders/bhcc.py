@@ -31,8 +31,9 @@ class EduSpider(CrawlSpider):
             item["institute"] = "Bunker Hill Community College"
             item["title"] = div.xpath('div[@class="classHeader"]/div[@class="courseTitle"]/text()').get()
             item["id"] = div.xpath('div[@class="classHeader"]/div[@class="courseNum"]/text()').get()
-            credits = div.xpath('div[@class="classHeader"]/div[@class="courseCredits"]/text()').get()
-            item["credits"] = credits[0] if credits else None
+            item["credits"] = div.xpath('div[@class="classHeader"]/div[@class="courseCredits"]/text()').re_first(
+                r"\d+(?:\.\d+)?"
+            )
             item["description"] = div.xpath('div[@class="courseDescription"]/p/text()').get()
             item["category"] = div.xpath('//*[@id="mainContentArea"]/h1/text()').get()
             yield item
