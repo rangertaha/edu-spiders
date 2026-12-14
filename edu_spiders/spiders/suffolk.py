@@ -1,7 +1,7 @@
 from scrapy.linkextractors import LinkExtractor
 from scrapy.spiders import CrawlSpider, Rule
 
-from courses.items import Course
+from edu_spiders.items import Course
 
 
 class EduSpider(CrawlSpider):
@@ -23,6 +23,10 @@ class EduSpider(CrawlSpider):
         ),
     )
 
+    @staticmethod
+    def parse_credits(text):
+        return text.strip() if text else None
+
     def parse_item(self, response):
         container = response.xpath('//ul[@id="a_course_0"]/li')
         for li in container:
@@ -33,23 +37,14 @@ class EduSpider(CrawlSpider):
             item["title"] = li.xpath("h2/text()").get()
             item["id"] = li.xpath("h2/text()").re_first(r"^([A-Z]+-[0-9]+).*")
 
-            il = li.xpath('div[@class="item"]/*')
-            for _ in range(len(il)):
-                if len(il) > 2:
-                    p = il.pop()
-                    h = il.pop()
-
-                    header = h.xpath("text()").get()
-                    para = p.xpath("text()").get()
-                    if "Prerequisites:" in header:
-                        pass
-                    if "Credits" in header:
-                        item["credits"] = float(para)
-
-                    if "Description" in header:
-                        item["description"] = para
-
-                    if "Type" in header:
-                        item["category"] = para
-            # if item['id'] and item['title'] and item['description']:
+            fields = li.xpath('div[@class="item"]/*')
+            for h, p in zip(fields[::2], fields[1::2], strict=False):
+                header = h.xpath("text()").get() or ""
+                para = p.xpath("text()").get()
+                if "Credits" in header:
+                    item["credits"] = self.parse_credits(para)
+                elif "Description" in header:
+                    item["description"] = para
+                elif "Type" in header:
+                    item["category"] = para
             yield item

@@ -1,109 +1,99 @@
 # edu-spiders
 
 [![CI](https://github.com/rangertaha/edu-spiders/actions/workflows/ci.yml/badge.svg)](https://github.com/rangertaha/edu-spiders/actions/workflows/ci.yml)
-[![Python 3.12 | 3.13 | 3.14](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Coverage](https://img.shields.io/endpoint?url=https://rangertaha.github.io/edu-spiders/coverage.json)](https://github.com/rangertaha/edu-spiders/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/edu-spiders)](https://pypi.org/project/edu-spiders/)
+[![Python](https://img.shields.io/pypi/pyversions/edu-spiders)](https://pypi.org/project/edu-spiders/)
+[![Docs](https://img.shields.io/badge/docs-github%20pages-blue)](https://rangertaha.github.io/edu-spiders/)
+[![Docker](https://img.shields.io/docker/v/rangertaha/edu-spiders?label=docker&sort=semver)](https://hub.docker.com/r/rangertaha/edu-spiders)
+[![License](https://img.shields.io/github/license/rangertaha/edu-spiders)](LICENSE)
 
-## What is it
+Scrapy spiders for crawling the course catalogs of Boston-area schools.
 
-A [Scrapy](https://scrapy.org/) application that crawls course catalogs of
-Boston-area educational institutes. Each spider scrapes course data (id,
-title, description, credits, category) from a school's online catalog and can
-write it to CSV/JSON feeds or index it directly into Elasticsearch.
+Each spider collects the course id, title, description, credits and category
+from a school's catalog and writes them to a CSV or JSON feed, or indexes them
+into Elasticsearch.
 
-## Install
+* Bunker Hill Community College (`bhcc.mass.edu`)
+* Boston University (`bu.edu`)
+* Emerson College (`emerson.edu`)
+* Harvard Extension School (`extension.harvard.edu`)
+* Suffolk University (`suffolk.edu`)
+* UMass Boston (`umb.edu`)
 
-Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+The spiders were written against the 2016 catalog pages, and some of these
+sites have been redesigned since. Check the `item_scraped_count` stat at the
+end of a crawl.
 
-```console
-$ git clone https://github.com/rangertaha/edu-spiders.git
-$ cd edu-spiders
-$ uv sync
+## Installation
+
+```bash
+pip install edu-spiders
 ```
 
-`uv sync` creates a `.venv` and installs Scrapy and the Elasticsearch client.
-Prefix commands with `uv run`, or activate the venv with
-`source .venv/bin/activate`.
+Or with Docker:
+
+```bash
+docker pull rangertaha/edu-spiders
+```
 
 ## Usage
 
-List the available spiders:
+List the spiders:
 
-```console
-$ uv run scrapy list
-bhcc.mass.edu
-bu.edu
-emerson.edu
-extension.harvard.edu
-suffolk.edu
-umb.edu
+```bash
+edu-spiders list
 ```
 
-Run a spider and write its output to a CSV feed (`-O` overwrites; the
-`:<format>` suffix selects the exporter):
+Run a spider and write the courses to a CSV file. The file extension picks the
+format (`.csv`, `.json`, `.jsonl`):
 
-```console
-$ uv run scrapy crawl bu.edu -O data/bu.edu.csv:csv
+```bash
+edu-spiders crawl bu.edu -O bu.edu.csv
 ```
 
-Crawl output is conventionally written to the `data/` directory. JSON and
-JSON-lines work the same way, e.g. `-O data/bu.edu.json:json`.
+`edu-spiders` is the `scrapy` command with the project settings loaded, so any
+Scrapy option works. For example, stop after 50 courses:
 
-### Spiders
+```bash
+edu-spiders crawl bu.edu -O bu.edu.csv -s CLOSESPIDER_ITEMCOUNT=50
+```
 
-| Spider name             | Institute                           | Start page                                                   |
-| ----------------------- | ----------------------------------- | ------------------------------------------------------------ |
-| `bhcc.mass.edu`         | Bunker Hill Community College       | `www.bhcc.mass.edu/catalog/courses/`                         |
-| `bu.edu`                | Boston University                   | `www.bu.edu/academics/`                                      |
-| `emerson.edu`           | Emerson College                     | `www.emerson.edu/academics/courses/descriptions`             |
-| `extension.harvard.edu` | Harvard University Extension School | `www.extension.harvard.edu/academics/courses/course-catalog` |
-| `suffolk.edu`           | Suffolk University                  | `www.suffolk.edu/college/departments.php`                    |
-| `umb.edu`               | University of Massachusetts Boston  | `www.umb.edu/academics/course_catalog`                       |
+With Docker, mount a directory on `/data` for the output:
 
-Each spider is run the same way: `uv run scrapy crawl <spider name> [-O <file>:<format>]`.
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" rangertaha/edu-spiders crawl bu.edu -O bu.edu.csv
+```
 
 ## Configuration
 
-Project-wide settings live in [`courses/settings.py`](courses/settings.py)
-(AutoThrottle, download delays, depth limit, user agent, etc.). Any setting
-can be overridden per run with `-s NAME=value`.
+The settings are in [`edu_spiders/settings.py`](edu_spiders/settings.py). The
+spiders obey `robots.txt` and use AutoThrottle. Change any setting for a run
+with `-s NAME=value`.
 
-### Elasticsearch pipeline
+To index the courses into Elasticsearch, turn on the pipeline:
 
-`courses.pipelines.ElasticsearchPipeline` indexes every scraped course into
-the `edu` index of an Elasticsearch node at `http://localhost:9200`, using an
-MD5 hash of the course id and title as the document id. It is disabled by
-default; enable it by uncommenting `ITEM_PIPELINES` in `courses/settings.py`:
-
-```python
-ITEM_PIPELINES = {
-    "courses.pipelines.ElasticsearchPipeline": 300,
-}
+```bash
+export ELASTICSEARCH_URL=http://localhost:9200
+edu-spiders crawl bu.edu -s ITEM_PIPELINES='{"edu_spiders.pipelines.ElasticsearchPipeline": 300}'
 ```
 
-or per run:
-
-```console
-$ uv run scrapy crawl bu.edu -s ITEM_PIPELINES='{"courses.pipelines.ElasticsearchPipeline": 300}'
-```
+Courses go into the `edu` index (`ELASTICSEARCH_INDEX`). See the
+[docs](https://rangertaha.github.io/edu-spiders/configuration.html) for more.
 
 ## Development
 
-Install dev dependencies and run the offline test suite (no network or
-Elasticsearch required):
-
-```console
-$ uv sync --group dev
-$ uv run pytest --cov
+```bash
+git clone https://github.com/rangertaha/edu-spiders.git
+cd edu-spiders
+uv sync --group dev --extra docs
+uv run pytest --cov
 ```
 
-Lint, format, and type-check:
+The tests run offline against saved pages in `tests/fixtures/`. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the full set of checks.
 
-```console
-$ uvx ruff check .
-$ uvx ruff format .
-$ uv run mypy
-```
+## TODO
 
-CI runs the same checks on Python 3.12, 3.13, and 3.14. See
-[CHANGELOG.md](CHANGELOG.md) for release history.
+* Update the spiders for the redesigned catalog sites
+* Add more schools
