@@ -1,11 +1,7 @@
 # edu-spiders
 
 [![CI](https://github.com/rangertaha/edu-spiders/actions/workflows/ci.yml/badge.svg)](https://github.com/rangertaha/edu-spiders/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://rangertaha.github.io/edu-spiders/coverage.json)](https://github.com/rangertaha/edu-spiders/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/edu-spiders)](https://pypi.org/project/edu-spiders/)
-[![Python](https://img.shields.io/pypi/pyversions/edu-spiders)](https://pypi.org/project/edu-spiders/)
-[![Docs](https://img.shields.io/badge/docs-github%20pages-blue)](https://rangertaha.github.io/edu-spiders/)
-[![Docker](https://img.shields.io/docker/v/rangertaha/edu-spiders?label=docker&sort=semver)](https://hub.docker.com/r/rangertaha/edu-spiders)
+[![Docs](https://img.shields.io/badge/docs-guide-blue)](docs/)
 [![License](https://img.shields.io/github/license/rangertaha/edu-spiders)](LICENSE)
 
 Scrapy spiders for crawling the course catalogs of Boston-area schools.
@@ -27,14 +23,16 @@ end of a crawl.
 
 ## Installation
 
+It is not on PyPI or Docker Hub yet. Install it from GitHub:
+
 ```bash
-pip install edu-spiders
+pip install git+https://github.com/rangertaha/edu-spiders
 ```
 
-Or with Docker:
+Or build the Docker image:
 
 ```bash
-docker pull rangertaha/edu-spiders
+docker build -t rangertaha/edu-spiders https://github.com/rangertaha/edu-spiders.git
 ```
 
 ## Usage
@@ -79,7 +77,7 @@ edu-spiders crawl bu.edu -s ITEM_PIPELINES='{"edu_spiders.pipelines.Elasticsearc
 ```
 
 Courses go into the `edu` index (`ELASTICSEARCH_INDEX`). See the
-[docs](https://rangertaha.github.io/edu-spiders/configuration.html) for more.
+[docs](docs/configuration.md) for more.
 
 ## Development
 

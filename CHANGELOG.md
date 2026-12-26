@@ -92,6 +92,6 @@ development (2016-08-19 through 2016-10-21), which is folded in below.
 - Cleaned up `settings.py` and made the Elasticsearch pipeline opt-in
   (commented out in `ITEM_PIPELINES`) (2026-06-06).
 
-[Unreleased]: https://github.com/rangertaha/edu-spiders/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/rangertaha/edu-spiders/compare/c6949c8...v0.2.0
+[Unreleased]: https://github.com/rangertaha/edu-spiders/commits/HEAD
+[0.2.0]: https://github.com/rangertaha/edu-spiders/commits/HEAD
 [0.1.0]: https://github.com/rangertaha/edu-spiders/commits/c6949c8
